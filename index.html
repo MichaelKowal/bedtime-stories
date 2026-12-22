@@ -167,7 +167,7 @@
             role="status"
             hidden
           ></p>
-          <audio id="player" controls preload="metadata"></audio>
+          <audio id="player" preload="metadata" hidden></audio>
 
           <form id="story-form" novalidate>
             <div class="field">
@@ -311,12 +311,67 @@
         <p id="open-book-reader"></p>
         <p class="hint" id="open-book-status" role="status"></p>
         <div class="progress" id="open-book-progress" hidden><span></span></div>
-        <audio id="open-book-player" controls preload="metadata" hidden></audio>
+        <audio id="open-book-player" preload="metadata" hidden></audio>
         <button class="button" id="open-book-close" type="button">
           Close book
         </button>
       </div>
     </dialog>
+
+    <!-- player.js copies this next to each audio element. -->
+    <template id="player-template">
+      <div
+        class="player"
+        role="group"
+        aria-label="Story player"
+      >
+        <div class="player-buttons">
+          <button
+            class="player-button player-back"
+            type="button"
+            aria-label="Go back 10 seconds"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11.5 6v12L3.5 12zM20.5 6v12l-8-6z" />
+            </svg>
+          </button>
+          <button
+            class="player-button player-play"
+            type="button"
+            aria-label="Play"
+          >
+            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7.5 5v14L19 12z" />
+            </svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 5.5h2.5v13H7zM14.5 5.5H17v13h-2.5z" />
+            </svg>
+          </button>
+          <button
+            class="player-button player-forward"
+            type="button"
+            aria-label="Skip ahead 10 seconds"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3.5 6v12l8-6zM12.5 6v12l8-6z" />
+            </svg>
+          </button>
+        </div>
+        <input
+          class="player-slider"
+          type="range"
+          min="0"
+          max="1"
+          step="0.1"
+          value="0"
+          aria-label="Place in the story"
+        />
+        <div class="player-times" aria-hidden="true">
+          <span class="player-now">0:00</span>
+          <span class="player-length">0:00</span>
+        </div>
+      </div>
+    </template>
 
     <noscript
       ><p class="banner">
@@ -324,6 +379,7 @@
       </p></noscript
     >
     <script src="config.js"></script>
+    <script src="player.js"></script>
     <script src="app.js"></script>
     <script src="shelf.js"></script>
   </body>

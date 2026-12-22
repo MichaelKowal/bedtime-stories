@@ -72,6 +72,7 @@ const shelfUi = {
   bookStatus: $("open-book-status"),
   bookProgress: $("open-book-progress"),
   player: $("open-book-player"),
+  controls: createPlayer($("open-book-player")), // In player.js.
 };
 
 const loadedAudio = new Map(); // Story id to audio URL, so replays are instant.
@@ -313,6 +314,7 @@ function setBookStatus(text, loading) {
 async function openBook(item, colors) {
   openStoryId = item.id;
   shelfUi.book.style.setProperty("--cover", colors.cover);
+  shelfUi.book.style.setProperty("--cover-text", colors.text);
   shelfUi.bookTitle.textContent = item.book;
   setMessage(shelfUi.bookAuthor, item.author && `By ${item.author}`);
   shelfUi.bookReader.textContent = [
@@ -321,7 +323,7 @@ async function openBook(item, colors) {
   ]
     .filter(Boolean)
     .join(", ");
-  shelfUi.player.hidden = true;
+  shelfUi.controls.hidden = true;
   shelfUi.book.showModal();
 
   if (!uploadUrl) {
@@ -360,7 +362,7 @@ async function openBook(item, colors) {
 
   setBookStatus("", false);
   shelfUi.player.src = loadedAudio.get(item.id);
-  shelfUi.player.hidden = false;
+  shelfUi.controls.hidden = false;
 }
 
 function audioUrl(base64, type) {
@@ -410,7 +412,7 @@ shelfUi.player.addEventListener("loadedmetadata", () => {
 });
 shelfUi.player.addEventListener("error", () => {
   if (!shelfUi.player.hasAttribute("src")) return;
-  shelfUi.player.hidden = true;
+  shelfUi.controls.hidden = true;
   setBookStatus(
     "This device can't play this recording. Try another phone or a computer.",
     false,

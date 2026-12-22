@@ -63,6 +63,7 @@ const ui = {
   cancelButton: $('cancel-button'),
   reviewNote: $('review-note'),
   player: $('player'),
+  playerControls: createPlayer($('player')), // In player.js.
   form: $('story-form'),
   book: $('book'),
   bookNote: $('book-note'),
@@ -425,6 +426,7 @@ function reviewStory(blob, extension, note) {
   clearStory();
   story = { id: newId(), blob, extension, url: URL.createObjectURL(blob) };
   ui.player.src = story.url;
+  ui.playerControls.hidden = false;
 
   ui.book.value = '';
   ui.author.value = '';
@@ -615,6 +617,7 @@ ui.cancelButton.addEventListener('click', () => {
 ui.player.addEventListener('loadedmetadata', () => fixDuration(ui.player));
 ui.player.addEventListener('error', () => {
   if (story && ui.player.hasAttribute('src')) {
+    ui.playerControls.hidden = true;
     setMessage(ui.reviewNote, "This browser can't play this file, but you can still send it.");
   }
 });

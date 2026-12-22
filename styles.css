@@ -226,7 +226,7 @@ summary {
   cursor: default;
 }
 
-:is(button, input, summary, a, audio):focus-visible {
+:is(button, input, summary, a):focus-visible {
   outline: 4px solid var(--text);
   outline-offset: 3px;
 }
@@ -281,12 +281,6 @@ summary {
 }
 
 /* Review form */
-
-audio {
-  display: block;
-  width: 100%;
-  margin: 20px 0 24px;
-}
 
 .field {
   margin-bottom: 18px;
@@ -530,6 +524,137 @@ input[aria-invalid="true"] {
 
 .open-book .button {
   margin-top: 20px;
+}
+
+/* Story player. Big, simple targets for small hands. */
+
+.player {
+  margin-top: 24px;
+}
+
+/* A new recording has no book cover yet, so give its player a color. */
+[data-panel="review"] .player {
+  --cover: var(--blue);
+  --cover-text: var(--paper);
+  margin-bottom: 28px;
+}
+
+.player-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 4vw, 24px);
+}
+
+.player-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(60px, 18vw, 76px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.player-button svg {
+  width: 58%;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* The play button takes the color of the book. shelf.js sets it. */
+.player-play {
+  width: clamp(88px, 27vw, 116px);
+  background: var(--cover);
+  color: var(--cover-text);
+}
+
+.player-play.is-playing .icon-play,
+.player-play:not(.is-playing) .icon-pause {
+  display: none;
+}
+
+.player-button:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) {
+  .player-button:hover {
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+}
+
+.player-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 52px;
+  margin: 16px 0 0;
+  background: none;
+  cursor: pointer;
+  /* Lets a finger drag the slider without scrolling the page. */
+  touch-action: none;
+}
+
+/* player.js sets --played. Browsers ignore a rule that names both kinds of
+   track or thumb, so Firefox gets its own copy. */
+.player-slider::-webkit-slider-runnable-track {
+  box-sizing: border-box;
+  height: 20px;
+  border: var(--line);
+  border-radius: 10px;
+  background: linear-gradient(
+    to right,
+    var(--cover) var(--played, 0%),
+    var(--paper) 0
+  );
+}
+
+.player-slider::-moz-range-track {
+  box-sizing: border-box;
+  height: 20px;
+  border: var(--line);
+  border-radius: 10px;
+  background: linear-gradient(
+    to right,
+    var(--cover) var(--played, 0%),
+    var(--paper) 0
+  );
+}
+
+.player-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  margin-top: -13px; /* Centers it on the 14px inside the track's outline. */
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--yellow);
+}
+
+.player-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--yellow);
+}
+
+.player-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Desktop: picture on the left page, controls on the right. */
