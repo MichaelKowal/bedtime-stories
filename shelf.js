@@ -42,6 +42,9 @@ const SAMPLE_STORIES = [
 
 const LETTER_WIDTH = 0.6; // A letter's rough width, as a share of the font size.
 
+// Space the outline and the gaps around the label take up, in pixels.
+const SPINE_MARGIN = { ends: 36, sides: 16 };
+
 const SHELF_ERRORS = {
   // The first version of Code.gs treats a request for the shelf as an unfinished upload.
   missing:
@@ -227,11 +230,18 @@ function makeBook(item, colors, font, number) {
   const title =
     item.book.length > 46 ? `${item.book.slice(0, 45).trim()}…` : item.book;
 
-  // Books vary from 172 to 228px tall. Long titles only go on the taller ones.
-  const height =
-    (title.length > 26 ? 204 : 172) +
+  const names = [item.author, item.reader && `Read by ${item.reader}`].filter(
+    Boolean,
+  );
+
+  // Books vary from 220 to 324px tall. Long titles and names need taller ones.
+  const variedHeight =
+    (title.length > 26 ? 300 : 220) +
     (number % (title.length > 26 ? 4 : 8)) * 8;
-  const lineLength = height - 44;
+  const longestName = Math.max(0, ...names.map((name) => name.length));
+  const heightForNames = Math.min(250, Math.ceil(100 + longestName * 7.5));
+  const height = Math.max(variedHeight, heightForNames);
+  const lineLength = height - SPINE_MARGIN.ends;
   const size = titleSize(title, lineLength, number);
   const fontSize = size * font.scale;
   const lineHeight = Math.round(fontSize * 1.2);
@@ -239,14 +249,16 @@ function makeBook(item, colors, font, number) {
     title,
     Math.floor(lineLength / (size * LETTER_WIDTH) + 0.01),
   );
-  const extraWidth = (Math.floor(number / 64) % 7) * 3;
+  const extraWidth = (Math.floor(number / 64) % 7) * 2;
 
   const button = document.createElement("button");
   button.type = "button";
   button.className = "spine";
   button.setAttribute(
     "aria-label",
-    item.reader ? `${item.book}, read by ${item.reader}` : item.book,
+    item.book +
+      (item.author ? ` by ${item.author}` : "") +
+      (item.reader ? `, read by ${item.reader}` : ""),
   );
   button.style.setProperty("--cover", colors.cover);
   button.style.setProperty("--cover-text", colors.text);
@@ -256,7 +268,7 @@ function makeBook(item, colors, font, number) {
   );
   button.style.setProperty(
     "--spine-width",
-    `${40 + lines * lineHeight + extraWidth}px`,
+    `${SPINE_MARGIN.sides + lines * lineHeight + names.length * 20 + extraWidth}px`,
   );
   button.style.setProperty("--spine-height", `${height}px`);
 
@@ -265,10 +277,13 @@ function makeBook(item, colors, font, number) {
   const titleText = document.createElement("span");
   titleText.className = "spine-title";
   titleText.textContent = title;
-  const readerText = document.createElement("span");
-  readerText.className = "spine-reader";
-  readerText.textContent = item.reader;
-  text.append(titleText, readerText);
+  text.append(titleText);
+  for (const name of names) {
+    const nameText = document.createElement("span");
+    nameText.className = "spine-name";
+    nameText.textContent = name;
+    text.append(nameText);
+  }
   button.append(text);
   button.addEventListener("click", () => openBook(item, colors));
 

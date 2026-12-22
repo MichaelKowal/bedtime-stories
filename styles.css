@@ -393,7 +393,7 @@ input[aria-invalid="true"] {
 
 /* Every row is the same height, so one repeating background draws the boards. */
 .shelf {
-  --row: 256px;
+  --row: 360px;
   --board: 20px;
   display: flex;
   flex-wrap: wrap;
@@ -470,7 +470,7 @@ input[aria-invalid="true"] {
 
 .spine-text {
   position: absolute;
-  inset: 28px 6px 10px;
+  inset: 24px 4px 6px; /* shelf.js allows for this in SPINE_MARGIN. */
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -485,7 +485,7 @@ input[aria-invalid="true"] {
   overflow-wrap: anywhere;
 }
 
-.spine-reader {
+.spine-name {
   flex: none;
   overflow: hidden;
   font-size: 0.875rem;
