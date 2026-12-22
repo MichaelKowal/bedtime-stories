@@ -1,0 +1,554 @@
+/* Flat picture-book colours. Each step gets its own page colour. */
+:root {
+  --ink: #1b1b3a;
+  --paper: #fff;
+  --yellow: #ffcf33;
+  --red: #d4301c;
+  --blue: #2156c4;
+  --green: #8fd6a8;
+  --coral: #ff9d86;
+  --sky: #a9d6f5;
+  --wood: #c98146;
+
+  --page: var(--yellow);
+  --text: var(--ink);
+  --line: 3px solid var(--ink);
+  --radius: 14px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  color: var(--text);
+  font: 400 1.125rem/1.5 Andika, ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+  transition: background-color 0.3s;
+}
+
+body[data-step="recording"] {
+  --page: var(--blue);
+  --text: var(--paper);
+}
+
+body[data-step="review"] {
+  --page: var(--green);
+}
+
+body[data-step="thanks"] {
+  --page: var(--coral);
+}
+
+body[data-step="shelf"] {
+  --page: var(--sky);
+}
+
+body.is-dropping {
+  outline: 6px dashed var(--ink);
+  outline-offset: -14px;
+}
+
+.banner {
+  margin: 0;
+  padding: 12px 20px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1rem;
+  text-align: center;
+}
+
+/* Layout */
+
+.layout {
+  flex: 1;
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 24px max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+}
+
+.art {
+  display: block;
+  width: min(100%, 17rem);
+  margin: 0 auto;
+}
+
+/* On phones the picture gives way to the controls. */
+body[data-step="recording"] .art,
+body[data-step="review"] .art {
+  display: none;
+}
+
+.content {
+  min-width: 0;
+}
+
+/* Type */
+
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h1:focus {
+  outline: none;
+}
+
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.lead {
+  font-size: 1.1875rem;
+  text-wrap: pretty;
+}
+
+.hint,
+details {
+  margin-top: 16px;
+  font-size: 1rem;
+}
+
+summary {
+  padding: 8px 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Buttons */
+
+.actions {
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.actions-row {
+  grid-template-columns: 1fr 1fr;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 18px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.button svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.button-record {
+  background: var(--red);
+  color: var(--paper);
+}
+
+.button-send {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.button:active {
+  transform: translateY(2px);
+}
+
+.button:disabled {
+  opacity: 0.65;
+  cursor: default;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .button:not(:disabled):hover {
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+}
+
+.text-button {
+  display: block;
+  min-height: 48px;
+  margin: 12px auto 0;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.text-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:is(button, input, summary, a, audio):focus-visible {
+  outline: 4px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* Recording */
+
+[data-panel="recording"] {
+  text-align: center;
+}
+
+.voice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 11rem;
+  height: 11rem;
+  margin: 44px auto;
+}
+
+.voice::before,
+.voice-level {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+/* This circle grows with the reader's voice. app.js sets --level from 0 to 1. */
+.voice-level {
+  background: var(--yellow);
+  transform: scale(calc(1 + var(--level, 0) * 0.42));
+}
+
+.voice::before {
+  z-index: 1;
+  background: var(--paper);
+  border: var(--line);
+}
+
+.voice-time {
+  position: relative;
+  z-index: 2;
+  color: var(--ink);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.voice.is-paused {
+  opacity: 0.65;
+}
+
+/* Review form */
+
+audio {
+  display: block;
+  width: 100%;
+  margin: 20px 0 24px;
+}
+
+.field {
+  margin-bottom: 18px;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+input[type="text"] {
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 14px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.field-error {
+  margin-top: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px var(--red);
+}
+
+.message {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.message a {
+  display: inline-block;
+  padding: 8px 0;
+  color: inherit;
+  font-weight: 700;
+}
+
+.progress {
+  height: 14px;
+  margin-top: 16px;
+  overflow: hidden;
+  border: var(--line);
+  border-radius: 7px;
+  background: var(--paper);
+}
+
+.progress span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--blue);
+  animation: slide 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes slide {
+  from { transform: translateX(-10%); }
+  to { transform: translateX(160%); }
+}
+
+/* Bookshelf */
+
+.shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.shelf-head h1 {
+  margin: 0;
+}
+
+.shelf-head .text-button {
+  margin: 0;
+}
+
+.shelf-form,
+.shelf-retry {
+  max-width: 26rem;
+  margin-top: 20px;
+}
+
+/* Every row is the same height, so one repeating background draws the boards. */
+.shelf {
+  --row: 256px;
+  --board: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 4px;
+  margin: 20px 0 0;
+  padding: 0 12px;
+  list-style: none;
+  border: var(--line);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--paper) 0 calc(var(--row) - var(--board)),
+    var(--ink) 0 calc(var(--row) - var(--board) + 3px),
+    var(--wood) 0 calc(var(--row) - 3px),
+    var(--ink) 0 var(--row)
+  );
+}
+
+.shelf li {
+  display: flex;
+  align-items: flex-end;
+  height: var(--row);
+  padding-bottom: var(--board);
+}
+
+/* shelf.js sets the size and colours of each spine. */
+.spine {
+  position: relative;
+  width: var(--spine-width);
+  height: var(--spine-height);
+  padding: 0;
+  border: var(--line);
+  border-bottom-width: 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--cover);
+  color: var(--cover-text);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.15s;
+}
+
+.spine::before {
+  content: "";
+  position: absolute;
+  inset: 10px 0 auto;
+  height: 9px;
+  border-block: 3px solid currentColor;
+}
+
+.spine:active {
+  transform: translateY(-6px);
+}
+
+@media (hover: hover) {
+  .spine:hover {
+    transform: translateY(-8px);
+  }
+}
+
+.spine-text {
+  position: absolute;
+  inset: 28px 6px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  text-align: start;
+}
+
+.spine-title {
+  flex: none;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+}
+
+.spine-reader {
+  flex: none;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.open-book {
+  width: min(100% - 32px, 30rem);
+  padding: 0;
+  border: var(--line);
+  border-top: 22px solid var(--cover, var(--red));
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.open-book::backdrop {
+  background: rgb(27 27 58 / 0.65);
+}
+
+.open-book-page {
+  padding: 22px;
+}
+
+.open-book h2 {
+  margin: 0 0 4px;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.open-book .button {
+  margin-top: 20px;
+}
+
+/* Desktop: picture on the left page, controls on the right. */
+
+@media (min-width: 860px) {
+  .layout {
+    max-width: 68rem;
+    padding: 48px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    align-content: center;
+    gap: 72px;
+  }
+
+  body[data-step] .art {
+    display: block;
+    width: 100%;
+  }
+
+  h1 {
+    font-size: 3.5rem;
+  }
+}
+
+/* The bookshelf uses the whole width at every size. */
+body[data-step="shelf"] .layout {
+  display: block;
+  max-width: 68rem;
+}
+
+body[data-step="shelf"] .art {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .spine {
+    transition: none;
+  }
+
+  .progress span {
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
+  }
+}
