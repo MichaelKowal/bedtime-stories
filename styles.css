@@ -7,7 +7,6 @@
   --blue: #2156c4;
   --green: #8fd6a8;
   --coral: #ff9d86;
-  --sky: #a9d6f5;
   --wood: #c98146;
 
   --page: var(--yellow);
@@ -56,10 +55,6 @@ body[data-step="thanks"] {
   --page: var(--coral);
 }
 
-body[data-step="shelf"] {
-  --page: var(--sky);
-}
-
 body.is-dropping {
   outline: 6px dashed var(--ink);
   outline-offset: -14px;
@@ -91,7 +86,7 @@ body.is-dropping {
 
 .art {
   display: block;
-  width: min(100%, 17rem);
+  width: min(100%, 11rem);
   margin: 0 auto;
 }
 
@@ -115,7 +110,8 @@ h1 {
   text-wrap: balance;
 }
 
-h1:focus {
+h1:focus,
+h2:focus {
   outline: none;
 }
 
@@ -319,6 +315,16 @@ input[type="text"] {
   font-weight: 700;
 }
 
+.field-note {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 1rem;
+}
+
 input[aria-invalid="true"] {
   border-color: var(--red);
   box-shadow: 0 0 0 2px var(--red);
@@ -365,19 +371,18 @@ input[aria-invalid="true"] {
 
 /* Bookshelf */
 
-.shelf-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+.shelf-section {
+  width: 100%;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 8px max(20px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
 }
 
-.shelf-head h1 {
-  margin: 0;
-}
-
-.shelf-head .text-button {
-  margin: 0;
+.shelf-section h2 {
+  margin: 0 0 4px;
+  font-size: 1.75rem;
+  line-height: 1.2;
 }
 
 .shelf-form,
@@ -393,36 +398,42 @@ input[aria-invalid="true"] {
   display: flex;
   flex-wrap: wrap;
   column-gap: 4px;
+  min-height: var(--row);
   margin: 20px 0 0;
   padding: 0 12px;
   list-style: none;
-  border: var(--line);
-  border-bottom: 0;
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: repeating-linear-gradient(
+  --board-end: repeating-linear-gradient(
     to bottom,
-    var(--paper) 0 calc(var(--row) - var(--board)),
-    var(--ink) 0 calc(var(--row) - var(--board) + 3px),
-    var(--wood) 0 calc(var(--row) - 3px),
+    transparent 0 calc(var(--row) - var(--board)),
     var(--ink) 0 var(--row)
   );
+  background:
+    var(--board-end) left / 3px 100% no-repeat,
+    var(--board-end) right / 3px 100% no-repeat,
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--row) - var(--board)),
+      var(--ink) 0 calc(var(--row) - var(--board) + 3px),
+      var(--wood) 0 calc(var(--row) - 3px),
+      var(--ink) 0 var(--row)
+    );
 }
 
 .shelf li {
   display: flex;
   align-items: flex-end;
   height: var(--row);
-  padding-bottom: var(--board);
+  /* Each book's bottom outline sits on top of the board's outline. */
+  padding-bottom: calc(var(--board) - 3px);
 }
 
-/* shelf.js sets the size and colours of each spine. */
+/* shelf.js sets the size, colours and title font of each spine. */
 .spine {
   position: relative;
   width: var(--spine-width);
   height: var(--spine-height);
   padding: 0;
   border: var(--line);
-  border-bottom-width: 0;
   border-radius: 6px 6px 0 0;
   background: var(--cover);
   color: var(--cover-text);
@@ -448,6 +459,13 @@ input[aria-invalid="true"] {
   .spine:hover {
     transform: translateY(-8px);
   }
+
+  /* Fills the gap under a lifted book so it doesn't drop and flicker. */
+  .spine:hover::after {
+    content: "";
+    position: absolute;
+    inset: 100% -3px -11px;
+  }
 }
 
 .spine-text {
@@ -463,9 +481,7 @@ input[aria-invalid="true"] {
 
 .spine-title {
   flex: none;
-  font-size: 1.0625rem;
-  font-weight: 700;
-  line-height: 21px;
+  font: var(--title-font);
   overflow-wrap: anywhere;
 }
 
@@ -482,7 +498,6 @@ input[aria-invalid="true"] {
   width: min(100% - 32px, 30rem);
   padding: 0;
   border: var(--line);
-  border-top: 22px solid var(--cover, var(--red));
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--ink);
@@ -494,6 +509,16 @@ input[aria-invalid="true"] {
 
 .open-book-page {
   padding: 22px;
+}
+
+/* A strip in the book's cover color, inside the outline. */
+.open-book-page::before {
+  content: "";
+  display: block;
+  height: 22px;
+  margin: -22px -22px 20px;
+  border-bottom: var(--line);
+  background: var(--cover, var(--red));
 }
 
 .open-book h2 {
@@ -528,16 +553,10 @@ input[aria-invalid="true"] {
   h1 {
     font-size: 3.5rem;
   }
-}
 
-/* The bookshelf uses the whole width at every size. */
-body[data-step="shelf"] .layout {
-  display: block;
-  max-width: 68rem;
-}
-
-body[data-step="shelf"] .art {
-  display: none;
+  .shelf-section {
+    padding: 0 48px 48px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

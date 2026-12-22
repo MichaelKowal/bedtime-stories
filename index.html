@@ -26,7 +26,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Andika:wght@400;700&family=Bree+Serif&family=Josefin+Sans:wght@700&family=Lilita+One&family=Patrick+Hand&display=swap"
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -85,8 +85,8 @@
         <section data-panel="start" aria-labelledby="start-title">
           <h1 id="start-title" tabindex="-1">Bedtime Stories</h1>
           <p class="lead">
-            Pick a children's book and read it aloud. Your story goes on the
-            family bookshelf for everyone to hear.
+            Record yourself reading a book to add to the family bookshelf, or
+            upload an audio file if you already have one.
           </p>
 
           <div class="actions">
@@ -107,12 +107,6 @@
                 <path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4" />
               </svg>
               Upload an audio file
-            </button>
-            <button class="button" id="shelf-button" type="button">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 4h5v16H4zM9 7h5v13H9zM15 8l4-1 3 12-4 1zM2 20h20" />
-              </svg>
-              Open the bookshelf
             </button>
             <input
               id="file-input"
@@ -186,11 +180,24 @@
                 autocomplete="off"
                 autocapitalize="words"
                 enterkeyhint="next"
-                aria-describedby="book-error"
+                aria-describedby="book-error book-note"
               />
               <p class="field-error" id="book-error" hidden>
                 Enter the name of the book.
               </p>
+              <p class="field-note" id="book-note" role="status" hidden></p>
+            </div>
+            <div class="field">
+              <label for="author">Author (optional)</label>
+              <input
+                id="author"
+                name="author"
+                type="text"
+                maxlength="120"
+                autocomplete="off"
+                autocapitalize="words"
+                enterkeyhint="next"
+              />
             </div>
             <div class="field">
               <label for="reader">Your name</label>
@@ -258,54 +265,49 @@
             </button>
           </div>
         </section>
-
-        <!-- Bookshelf -->
-        <section data-panel="shelf" aria-labelledby="shelf-title" hidden>
-          <div class="shelf-head">
-            <h1 id="shelf-title" tabindex="-1">Bookshelf</h1>
-            <button class="text-button" id="shelf-back" type="button">
-              Back
-            </button>
-          </div>
-          <p class="lead" id="shelf-status" role="status"></p>
-
-          <form class="shelf-form" id="shelf-code-form" novalidate hidden>
-            <div class="field">
-              <label for="shelf-code">Family code</label>
-              <input
-                id="shelf-code"
-                type="text"
-                maxlength="60"
-                autocomplete="off"
-                autocapitalize="none"
-                spellcheck="false"
-                aria-describedby="shelf-code-error"
-              />
-              <p class="field-error" id="shelf-code-error" hidden>
-                That code didn't work. Ask whoever sent you this link.
-              </p>
-            </div>
-            <button class="button button-send" type="submit">
-              Open the bookshelf
-            </button>
-          </form>
-          <button
-            class="button shelf-retry"
-            id="shelf-retry"
-            type="button"
-            hidden
-          >
-            Try again
-          </button>
-
-          <ul class="shelf" id="shelf" hidden></ul>
-        </section>
       </div>
     </main>
+
+    <!-- Bookshelf. Shows on the main screen, below the buttons. -->
+    <section
+      class="shelf-section"
+      data-panel="start"
+      aria-labelledby="shelf-title"
+    >
+      <h2 id="shelf-title" tabindex="-1">Bookshelf</h2>
+      <p id="shelf-status" role="status"></p>
+
+      <form class="shelf-form" id="shelf-code-form" novalidate hidden>
+        <div class="field">
+          <label for="shelf-code">Family code</label>
+          <input
+            id="shelf-code"
+            type="text"
+            maxlength="60"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            aria-describedby="shelf-code-error"
+          />
+          <p class="field-error" id="shelf-code-error" hidden>
+            That code didn't work. Ask whoever sent you this link.
+          </p>
+        </div>
+        <button class="button button-send" type="submit">
+          Show the bookshelf
+        </button>
+      </form>
+      <button class="button shelf-retry" id="shelf-retry" type="button" hidden>
+        Try again
+      </button>
+
+      <ul class="shelf" id="shelf"></ul>
+    </section>
 
     <dialog class="open-book" id="open-book" aria-labelledby="open-book-title">
       <div class="open-book-page">
         <h2 id="open-book-title"></h2>
+        <p id="open-book-author"></p>
         <p id="open-book-reader"></p>
         <p class="hint" id="open-book-status" role="status"></p>
         <div class="progress" id="open-book-progress" hidden><span></span></div>

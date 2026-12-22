@@ -65,6 +65,8 @@ const ui = {
   player: $('player'),
   form: $('story-form'),
   book: $('book'),
+  bookNote: $('book-note'),
+  author: $('author'),
   reader: $('reader'),
   codeField: $('code-field'),
   code: $('code'),
@@ -109,6 +111,7 @@ function goToStart(message) {
   clearStory();
   showStep('start');
   setMessage(ui.startMessage, message);
+  loadShelf(); // In shelf.js. Picks up stories sent since the last look.
 }
 
 // Storage can be blocked in private browsing. The site works without it.
@@ -149,6 +152,15 @@ function microphoneMessage(error) {
 
 async function startRecording() {
   setMessage(ui.startMessage, '');
+
+  // Browsers hide the microphone from pages that aren't on https or localhost.
+  if (!window.isSecureContext) {
+    setMessage(
+      ui.startMessage,
+      'Recording only works on a secure page. Open this site with https:// at the start of the address, or upload an audio file.'
+    );
+    return;
+  }
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
     setMessage(
@@ -415,8 +427,10 @@ function reviewStory(blob, extension, note) {
   ui.player.src = story.url;
 
   ui.book.value = '';
+  ui.author.value = '';
   ui.reader.value = recall('reader');
   ui.code.value = familyCode;
+  updateBookNote();
   [ui.book, ui.reader, ui.code].forEach((input) => setFieldError(input, false));
   setMessage(ui.startMessage, '');
   setMessage(ui.reviewNote, note);
@@ -443,9 +457,24 @@ function setFieldError(input, invalid) {
   $(`${input.id}-error`).hidden = !invalid;
 }
 
+/** Says so if the book is already on the shelf. People can still send theirs. */
+function updateBookNote() {
+  const matches = storiesTitled(ui.book.value); // In shelf.js.
+  const readers = [...new Set(matches.map((item) => item.reader).filter(Boolean))];
+  let note = '';
+  if (readers.length) {
+    const names = new Intl.ListFormat('en').format(readers);
+    note = `${names} already read this one. You can still send yours.`;
+  } else if (matches.length) {
+    note = 'This book is already on the shelf. You can still send yours.';
+  }
+  // Screen readers announce every change, so skip the ones that change nothing.
+  if (ui.bookNote.textContent !== note) setMessage(ui.bookNote, note);
+}
+
 function setSending(isSending) {
   sending = isSending;
-  [ui.sendButton, ui.book, ui.reader, ui.code, ui.discardButton].forEach((control) => {
+  [ui.sendButton, ui.book, ui.author, ui.reader, ui.code, ui.discardButton].forEach((control) => {
     control.disabled = isSending;
   });
   ui.sendButton.textContent = isSending ? 'Sending…' : 'Send story';
@@ -495,6 +524,7 @@ async function sendStory(event) {
   if (sending || !story) return;
 
   const book = ui.book.value.trim();
+  const author = ui.author.value.trim();
   const reader = ui.reader.value.trim();
   const code = ui.code.value.trim();
   const codeNeeded = !ui.codeField.hidden;
@@ -528,6 +558,7 @@ async function sendStory(event) {
       action: 'upload',
       id: story.id,
       book,
+      author,
       reader,
       code,
       extension: story.extension,
@@ -592,6 +623,7 @@ ui.form.addEventListener('submit', sendStory);
 [ui.book, ui.reader, ui.code].forEach((input) => {
   input.addEventListener('input', () => setFieldError(input, false));
 });
+ui.book.addEventListener('input', updateBookNote);
 ui.discardButton.addEventListener('click', () => {
   if (window.confirm('Delete this story and start over?')) goToStart();
 });
@@ -626,7 +658,9 @@ document.addEventListener('drop', (event) => {
 /* ---------- Setup ---------- */
 
 // A link ending in #code=something fills in the family code for people.
-const linkCode = new URLSearchParams(window.location.hash.slice(1)).get('code') || '';
+// #family-code=something works too.
+const linkOptions = new URLSearchParams(window.location.hash.slice(1));
+const linkCode = (linkOptions.get('code') || linkOptions.get('family-code') || '').trim();
 let familyCode = linkCode || recall('code');
 if (linkCode) remember('code', linkCode);
 

@@ -71,6 +71,7 @@ function receiveStory_(request) {
   }
 
   const book = cleanText_(request.book, 120);
+  const author = cleanText_(request.author, 120); // Optional.
   const reader = cleanText_(request.reader, 80);
   if (!book || !reader || !request.audio) {
     return { ok: false, error: 'missing' };
@@ -105,12 +106,12 @@ function receiveStory_(request) {
   const blob = Utilities.newBlob(bytes, MIME_BY_EXTENSION[extension], fileName);
 
   const file = getFolder_().createFile(blob);
-  file.setDescription('"' + book + '" read by ' + reader);
+  file.setDescription(describeStory_(book, author, reader));
   cache.put(uploadKey, 'saved', 21600);
 
   // The story is already safe in Drive, so a failed email isn't a failed upload.
   try {
-    notify_(book, reader, file, bytes.length <= MAX_ATTACHMENT_BYTES ? blob : null);
+    notify_(book, author, reader, file, bytes.length <= MAX_ATTACHMENT_BYTES ? blob : null);
   } catch (error) {
     console.error('Saved ' + fileName + ' but could not send the email: ' + error);
   }
@@ -134,6 +135,7 @@ function listStories_(request) {
     stories.push({
       id: file.getId(),
       book: details.book,
+      author: details.author,
       reader: details.reader,
       date: file.getDateCreated().toISOString(),
     });
@@ -198,24 +200,33 @@ function audioType_(name, driveType) {
   return String(driveType).indexOf('audio/') === 0 ? driveType : '';
 }
 
+/** storyDetails_ reads this text back, so change the two together. */
+function describeStory_(book, author, reader) {
+  return '"' + book + '"' + (author ? ' by ' + author + ',' : '') + ' read by ' + reader;
+}
+
 /**
- * Works out the book and reader. The description has the exact text people
- * typed. If you rename the file in Drive, the new file name is used instead.
+ * Works out the book, author and reader. The description has the exact text
+ * people typed. If you rename the file in Drive, the book and reader come from
+ * the new file name instead. The author is only ever in the description.
  */
 function storyDetails_(fileName, description) {
-  const described = description.match(/^"(.+)" read by (.+)$/);
+  const described = description.match(/^"(.+)"(?: by (.+),)? read by (.+)$/);
+  const author = (described && described[2]) || '';
   if (described) {
-    const original = fileNamePart_(described[1]) + ' - ' + fileNamePart_(described[2]) + ' - ';
+    const original = fileNamePart_(described[1]) + ' - ' + fileNamePart_(described[3]) + ' - ';
     if (fileName.indexOf(original) === 0) {
-      return { book: described[1], reader: described[2] };
+      return { book: described[1], author: author, reader: described[3] };
     }
   }
   const baseName = fileName.replace(/\.[a-z0-9]{2,4}$/i, '');
   const parts = baseName.match(/^(.+) - (.+?) - \d{4}-\d{2}-\d{2}$/);
-  return parts ? { book: parts[1], reader: parts[2] } : { book: baseName, reader: '' };
+  return parts
+    ? { book: parts[1], author: author, reader: parts[2] }
+    : { book: baseName, author: author, reader: '' };
 }
 
-function notify_(book, reader, file, attachment) {
+function notify_(book, author, reader, file, attachment) {
   const url = file.getUrl();
   const folderUrl = getFolder_().getUrl();
   const attachmentNote = attachment
@@ -227,7 +238,7 @@ function notify_(book, reader, file, attachment) {
     subject: reader + ' read "' + book + '"',
     name: 'Story recordings',
     body: [
-      reader + ' recorded "' + book + '".',
+      reader + ' recorded "' + book + '"' + (author ? ' by ' + author : '') + '.',
       attachmentNote,
       '',
       'Listen: ' + url,
@@ -235,7 +246,7 @@ function notify_(book, reader, file, attachment) {
     ].join('\n'),
     htmlBody:
       '<p><strong>' + escapeHtml_(reader) + '</strong> recorded <strong>' +
-      escapeHtml_(book) + '</strong>.</p>' +
+      escapeHtml_(book) + '</strong>' + (author ? ' by ' + escapeHtml_(author) : '') + '.</p>' +
       '<p>' + attachmentNote + '</p>' +
       '<p><a href="' + url + '">Listen in Drive</a><br>' +
       '<a href="' + folderUrl + '">See all recordings</a></p>',
