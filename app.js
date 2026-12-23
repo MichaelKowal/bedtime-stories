@@ -80,6 +80,10 @@ const ui = {
   discardButton: $('discard-button'),
   thanksText: $('thanks-text'),
   againButton: $('again-button'),
+  ask: $('ask'),
+  askTitle: $('ask-title'),
+  askText: $('ask-text'),
+  askKeep: $('ask-keep'),
 };
 
 let session = null; // The recording in progress.
@@ -93,6 +97,7 @@ function currentStep() {
 }
 
 function showStep(step) {
+  if (ui.ask.open) ui.ask.close(); // The question no longer applies.
   document.body.dataset.step = step;
   document.querySelectorAll('[data-panel]').forEach((panel) => {
     panel.hidden = panel.dataset.panel !== step;
@@ -106,6 +111,18 @@ function showStep(step) {
 function setMessage(element, text) {
   element.textContent = text || '';
   element.hidden = !text;
+}
+
+/** Asks before deleting. Resolves to true only if they choose to delete. */
+function askToDelete({ title, text, keepLabel }) {
+  ui.askTitle.textContent = title;
+  ui.askText.textContent = text;
+  ui.askKeep.textContent = keepLabel;
+  ui.ask.returnValue = ''; // Escape leaves this alone, so clear the last answer.
+  return new Promise((resolve) => {
+    ui.ask.addEventListener('close', () => resolve(ui.ask.returnValue === 'delete'), { once: true });
+    ui.ask.showModal();
+  });
 }
 
 function goToStart(message) {
@@ -605,12 +622,28 @@ ui.pauseButton.addEventListener('click', () => {
   }
 });
 ui.stopButton.addEventListener('click', stopRecording);
-ui.cancelButton.addEventListener('click', () => {
-  if (!session) return;
-  if (session.started && !window.confirm('Delete this recording?')) return;
-  // The recording may have ended while the question was open.
-  if (!session) return;
-  session.cancelled = true;
+ui.cancelButton.addEventListener('click', async () => {
+  const active = session;
+  if (!active) return;
+
+  if (active.started) {
+    // Don't record the silence while they decide.
+    const wasRecording = active.recorder.state === 'recording';
+    pauseRecording('Paused while you decide.');
+    const shouldDelete = await askToDelete({
+      title: 'Delete this recording?',
+      text: "You'll lose what you've read so far.",
+      keepLabel: 'Keep recording',
+    });
+    // The recording may have ended while the question was open.
+    if (session !== active) return;
+    if (!shouldDelete) {
+      if (wasRecording) resumeRecording();
+      return;
+    }
+  }
+
+  active.cancelled = true;
   stopRecording();
 });
 
@@ -627,8 +660,14 @@ ui.form.addEventListener('submit', sendStory);
   input.addEventListener('input', () => setFieldError(input, false));
 });
 ui.book.addEventListener('input', updateBookNote);
-ui.discardButton.addEventListener('click', () => {
-  if (window.confirm('Delete this story and start over?')) goToStart();
+ui.discardButton.addEventListener('click', async () => {
+  ui.player.pause();
+  const shouldDelete = await askToDelete({
+    title: 'Delete this story?',
+    text: "It hasn't been sent yet, so you'll need to start over.",
+    keepLabel: 'Keep it',
+  });
+  if (shouldDelete) goToStart();
 });
 ui.againButton.addEventListener('click', () => goToStart());
 

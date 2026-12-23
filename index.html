@@ -318,6 +318,23 @@
       </div>
     </dialog>
 
+    <!-- Asks before deleting. askToDelete in app.js fills in the words. -->
+    <dialog
+      class="ask"
+      id="ask"
+      aria-labelledby="ask-title"
+      aria-describedby="ask-text"
+    >
+      <form class="ask-page" method="dialog">
+        <h2 id="ask-title"></h2>
+        <p id="ask-text"></p>
+        <div class="actions">
+          <button class="button" id="ask-keep" value="keep" autofocus></button>
+          <button class="button button-record" value="delete">Delete it</button>
+        </div>
+      </form>
+    </dialog>
+
     <!-- player.js copies this next to each audio element. -->
     <template id="player-template">
       <div class="player" role="group" aria-label="Story player">

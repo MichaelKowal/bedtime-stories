@@ -488,7 +488,9 @@ input[aria-invalid="true"] {
   white-space: nowrap;
 }
 
-.open-book {
+.open-book,
+.ask {
+  --text: var(--ink); /* Focus outlines use this, and it's white while recording. */
   width: min(100% - 32px, 30rem);
   padding: 0;
   border: var(--line);
@@ -497,11 +499,13 @@ input[aria-invalid="true"] {
   color: var(--ink);
 }
 
-.open-book::backdrop {
+.open-book::backdrop,
+.ask::backdrop {
   background: rgb(27 27 58 / 0.65);
 }
 
-.open-book-page {
+.open-book-page,
+.ask-page {
   padding: 22px;
 }
 
@@ -515,7 +519,8 @@ input[aria-invalid="true"] {
   background: var(--cover, var(--red));
 }
 
-.open-book h2 {
+.open-book h2,
+.ask h2 {
   margin: 0 0 4px;
   font-size: 1.75rem;
   line-height: 1.2;
